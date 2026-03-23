@@ -6,6 +6,7 @@ Upload files, set options, and stream logs.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -21,11 +22,36 @@ os.chdir(APP_DIR)
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB
 
+logging.basicConfig(level=logging.INFO)
 
-@app.after_request
-def _cors(resp):
-    resp.headers["Access-Control-Allow-Origin"] = "*"
-    return resp
+
+def _safe_subpath(base: Path, untrusted: str) -> Path | None:
+    """Return resolved path only if it stays within base; else None."""
+    try:
+        resolved = (base / untrusted).resolve()
+        resolved.relative_to(base.resolve())
+        return resolved
+    except (ValueError, RuntimeError):
+        return None
+
+
+def _validate_csv_upload(file_storage) -> str | None:
+    """Return error string if the upload is not a safe plaintext CSV, else None."""
+    filename = file_storage.filename or ""
+    if not filename.lower().endswith(".csv"):
+        return "Need a CSV file"
+    # Read first 512 bytes to confirm plaintext content
+    chunk = file_storage.stream.read(512)
+    file_storage.stream.seek(0)
+    if not chunk:
+        return "File is empty"
+    try:
+        chunk.decode("utf-8")
+    except UnicodeDecodeError:
+        return "File is not valid UTF-8 text"
+    if b"\x00" in chunk:
+        return "File contains null bytes"
+    return None
 
 # Background job state: lines are [iso_ts, kind, message]; kind in ("out", "err", "sys")
 job = {
@@ -112,8 +138,9 @@ def upload_bill_input():
     if "file" not in request.files:
         return jsonify({"ok": False, "error": "No file"}), 400
     f = request.files["file"]
-    if not f.filename or not f.filename.lower().endswith(".csv"):
-        return jsonify({"ok": False, "error": "Need a CSV file"}), 400
+    err = _validate_csv_upload(f)
+    if err:
+        return jsonify({"ok": False, "error": err}), 400
     path = APP_DIR / "bill_input.csv"
     f.save(str(path))
     return jsonify({"ok": True, "path": str(path.name)})
@@ -224,8 +251,9 @@ def api_bill_input_info():
         import pandas as pd
         df = pd.read_csv(path)
         return jsonify({"ok": True, "rows": len(df), "columns": list(df.columns)})
-    except Exception as e:
-        return jsonify({"ok": False, "rows": 0, "columns": [], "error": str(e)})
+    except Exception:
+        app.logger.exception("Failed to read bill_input.csv")
+        return jsonify({"ok": False, "rows": 0, "columns": [], "error": "Failed to read CSV"})
 
 
 @app.route("/api/upload/menu", methods=["POST"])
@@ -233,13 +261,16 @@ def upload_menu():
     if "file" not in request.files:
         return jsonify({"ok": False, "error": "No file"}), 400
     f = request.files["file"]
-    if not f.filename or not f.filename.lower().endswith(".csv"):
-        return jsonify({"ok": False, "error": "Need a CSV file"}), 400
+    err = _validate_csv_upload(f)
+    if err:
+        return jsonify({"ok": False, "error": err}), 400
     restaurant = (request.form.get("restaurant") or "").strip()
     if not restaurant:
         return jsonify({"ok": False, "error": "Restaurant name is required"}), 400
     menu_filename = _menu_filename(restaurant)
-    path = MENU_DIR / menu_filename
+    path = _safe_subpath(MENU_DIR, menu_filename)
+    if path is None:
+        return jsonify({"ok": False, "error": "Invalid filename"}), 400
     f.save(str(path))
     return jsonify({"ok": True, "path": menu_filename, "restaurant": restaurant})
 
@@ -247,16 +278,19 @@ def upload_menu():
 @app.route("/api/menus/<path:filename>", methods=["DELETE"])
 def delete_menu(filename):
     """DELETE /api/menus/<filename>; list is GET /api/menus (no path)."""
-    if not filename.endswith(MENU_SUFFIX) or ".." in filename or "/" in filename:
+    if not filename.endswith(MENU_SUFFIX):
         return jsonify({"ok": False, "error": "Invalid filename"}), 400
-    path = MENU_DIR / filename
+    path = _safe_subpath(MENU_DIR, filename)
+    if path is None:
+        return jsonify({"ok": False, "error": "Invalid filename"}), 400
     if not path.is_file():
         return jsonify({"ok": False, "error": "File not found"}), 404
     try:
         path.unlink()
         return jsonify({"ok": True})
-    except Exception as e:
-        return jsonify({"ok": False, "error": str(e)}), 500
+    except Exception:
+        app.logger.exception("Failed to delete menu file: %s", filename)
+        return jsonify({"ok": False, "error": "Failed to delete file"}), 500
 
 
 @app.route("/api/generate_bills", methods=["POST"])
@@ -285,8 +319,9 @@ def api_generate_bills():
         menu_path = MENU_DIR / menu_filename
         if not menu_path.exists():
             return jsonify({"ok": False, "error": f"Menu for '{restaurant}' not found. Add it in Restaurant Management."}), 400
-    except Exception as e:
-        return jsonify({"ok": False, "error": str(e)}), 400
+    except Exception:
+        app.logger.exception("Failed to prepare bill generation for restaurant: %s", restaurant)
+        return jsonify({"ok": False, "error": "Failed to prepare bill generation"}), 400
     python = sys.executable
     cmd = [python, str(APP_DIR / "generate_bills.py"), "--menu", menu_filename]
     threading.Thread(target=run_script, args=(cmd, "generate_bills"), daemon=True).start()
@@ -376,9 +411,10 @@ def download_bills_csv():
 @app.route("/api/download/session/<session_id>/bills.csv")
 def download_session_bills_csv(session_id: str):
     """Download bills.csv from a session folder (output/<session_id>/bills.csv)."""
-    if ".." in session_id or "/" in session_id or "\\" in session_id:
+    session_dir = _safe_subpath(APP_DIR / "output", session_id)
+    if session_dir is None:
         return jsonify({"ok": False, "error": "Invalid session"}), 400
-    path = APP_DIR / "output" / session_id / "bills.csv"
+    path = session_dir / "bills.csv"
     if not path.is_file():
         return jsonify({"ok": False, "error": "Session bills.csv not found."}), 404
     return send_from_directory(
