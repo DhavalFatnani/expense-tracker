@@ -1,0 +1,15 @@
+date,time,restaurant,customer,output_filename,item1,price1,item2,price2,item3,price3,item4,price4,item5,price5,item6,price6
+04/02/2026,17:15,Hare Rama Hare Krishna,Dhaval,DFH_02_02,Veg. Lolly Pop,145,Extra Butter/Ghee,15,Pineapple Raitha,90,Seetafal (Seasonal),165,,,,
+07/02/2026,12:51,Hare Rama Hare Krishna,Dhaval,DFH_02_03,Lunch/Dinner With Pulav,140,Extra Eszhwan Sauce Wati,10,Cream Of Tomato Soup,90,Toast Cheese Sandwich,90,Masala Papad,45,Banana,115
+14/02/2026,19:46,Hare Rama Hare Krishna,Dhaval,DFH_02_04,Cheese Paratha / Paneer Paratha,100,Paneer Tikka Masala,215,Butter Garlic Naan,85,Mushroom Manchurian Dry,175,Methi Butter Roti.,32,Rose,115
+15/02/2026,13:51,Hare Rama Hare Krishna,Dhaval,DFH_02_05,Butter Roti,23,Veg. Special Krishna,215,Toast Cheese Sandwich,90,Only Bhaji,120,Plain Curd,70,Mara Mari,90
+19/02/2026,12:36,Hare Rama Hare Krishna,Dhaval,DFH_02_06,Kaju Masala,220,Alu Paratha,75,Paneer Butter Masala,190,Fresh Lime Water,25,,,,
+20/02/2026,12:53,Hare Rama Hare Krishna,Dhaval,DFH_02_07,Lunch/Dinner With Pulav,140,Dal Fry Tadka,125,Puri (5pc.),55,Potato Wada,50,Apple,130,,
+21/02/2026,15:23,Hare Rama Hare Krishna,Dhaval,DFH_02_08,Lunch/Dinner,125,Extra Paneer / Extra Cheese,15,Jain Pav Bhaji,140,Paneer Crispy,205,,,,
+22/02/2026,10:31,Hare Rama Hare Krishna,Dhaval,DFH_02_09,Extra Eszhwan Sauce Wati,10,Paper Sada Dosa,130,Sweet Corn Mushroom Soup,95,Cheese Chilly Toast Sandwich,110,Cheese Paratha / Paneer Paratha,100,Carrot,80
+23/02/2026,08:06,Hare Rama Hare Krishna,Dhaval,DFH_02_10,Extra Ice Cream,18,Masala Dosa,75,Dal Palak,130,Idli Chilly Fry,145,Mix Dry Fruits,205,,
+24/02/2026,08:46,Hare Rama Hare Krishna,Dhaval,DFH_02_11,Idli Vada,65,Cream Of Baby Corn Soup,95,Veg. 65,150,Mushroom Manchurian Dry,175,Pani Puri,45,Milk Glass,50
+25/02/2026,17:00,Hare Rama Hare Krishna,Dhaval,DFH_02_12,Chapati,8,Paneer Kadi / Paneer Handi,200,Cream Of Baby Corn Soup,95,Kesar,115,,,,
+26/02/2026,18:12,Hare Rama Hare Krishna,Dhaval,DFH_02_13,Paneer Pulav,180,Chapati,8,Plain Curd,70,Hot & Sour Soup,100,Extra Butter/Ghee,15,Kesar,115
+27/02/2026,17:33,Hare Rama Hare Krishna,Dhaval,DFH_02_14,Butter Pudina Paratha,55,Club Sandwich,120,Toast Cheese Sandwich,90,Harabara Kabab,160,Cream Of Veg. Soup,90,Veg. Sandwich,65
+28/02/2026,12:24,Hare Rama Hare Krishna,Dhaval,DFH_02_15,Dum Alu Kashmiri,165,Paneer Pasanda,210,Tawa Pulav,155,Butter Pudina Roti,32,Pineapple,95,,

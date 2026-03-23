@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant POS Billing</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="templates.css" />
+</head>
+<body>
+  <!-- Empty state: no restaurants -->
+  <div id="emptyStateNoRestaurant" class="empty-state hidden">
+    <p>Create your first restaurant to get started.</p>
+    <button type="button" id="btnEmptyAddRestaurant" class="btn btn-primary">Create your first restaurant</button>
+  </div>
+
+  <!-- App layout: sidebar + workspace + tab bar -->
+  <div class="app-layout" id="appLayout">
+    <aside class="app-sidebar" id="appSidebar" aria-label="App navigation">
+      <div class="sidebar-header">
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" title="Collapse sidebar">≡</button>
+        <span class="sidebar-brand">POS</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-block">
+          <label for="restaurantSelect" class="sidebar-label">Restaurant</label>
+          <select id="restaurantSelect" aria-label="Select restaurant" class="sidebar-select">
+            <option value="">-- No restaurant --</option>
+          </select>
+          <div class="sidebar-actions">
+            <button type="button" id="btnAddRestaurant" class="btn btn-secondary btn-block" aria-label="Add new restaurant">+ Restaurant</button>
+            <button type="button" id="btnEditRestaurant" class="btn btn-secondary btn-block" aria-label="Edit selected restaurant">Edit</button>
+          </div>
+        </div>
+        <div class="sidebar-block">
+          <span class="bill-number-display">Bill # <strong id="currentBillNumber">1</strong></span>
+        </div>
+        <div class="sidebar-block">
+          <button type="button" id="btnNewBill" class="btn btn-primary btn-block" aria-label="New bill (Ctrl+N)" title="New bill (Ctrl+N)">New Bill</button>
+          <button type="button" id="btnPreviousBills" class="btn btn-secondary btn-block" aria-label="Previous bills">Previous Bills</button>
+          <button type="button" id="btnManageMenu" class="btn btn-secondary btn-block" aria-label="Manage menu items">Manage Menu</button>
+          <button type="button" id="btnBulkBillsGenerator" class="btn btn-secondary btn-block" aria-label="Open Bulk Bills Generator">Bulk Bills Generator</button>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" id="btnShowSettingsPage" class="btn btn-secondary btn-block sidebar-nav-item" aria-label="Settings" data-view="settings">Settings</button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+    <div class="app-workspace">
+      <button type="button" class="sidebar-open-btn" id="sidebarOpenBtn" aria-label="Open menu">☰</button>
+      <main id="mainContent" class="workspace-main app-shell-main" role="main">
+        <section class="workspace-menu">
+    <section class="panel panel-menu pos-panel" id="panelMenu" data-panel="menu" role="tabpanel" aria-labelledby="tabMenu">
+      <div class="panel-header panel-header-menu">
+        <div class="panel-header-row">
+          <h2>Menu</h2>
+        </div>
+        <div class="menu-search-wrap">
+          <label for="menuSearch" class="visually-hidden">Search menu items</label>
+          <input type="search" id="menuSearch" class="menu-search-input" placeholder="Search menu…" aria-label="Search menu items" autocomplete="off" />
+          <button type="button" id="menuSearchClear" class="menu-search-clear hidden" aria-label="Clear search">×</button>
+        </div>
+        <div id="categoryFilters" class="category-filters" role="tablist" aria-label="Menu category filters"></div>
+      </div>
+      <div id="menuEmptyState" class="empty-state-inline hidden">
+        <p>No menu items. Add items in Manage Menu.</p>
+      </div>
+      <div id="menuSearchEmpty" class="empty-state-inline hidden">
+        <p>No items match your search. Try a different term or clear the search.</p>
+      </div>
+      <div id="menuTiles" class="menu-tiles"></div>
+      <div id="menuPagination" class="menu-pagination hidden">
+        <span id="menuPageInfo" class="menu-page-info" aria-live="polite"></span>
+        <div class="menu-pagination-btns">
+          <button type="button" id="menuPagePrev" class="btn btn-small btn-secondary" aria-label="Previous page">Previous</button>
+          <button type="button" id="menuPageNext" class="btn btn-small btn-secondary" aria-label="Next page">Next</button>
+        </div>
+      </div>
+    </section>
+        </section>
+        <div class="workspace-order">
+    <!-- Center: Cart + Billing -->
+    <section class="panel panel-cart pos-panel" id="panelOrder" data-panel="order" role="tabpanel" aria-labelledby="tabOrder">
+      <div class="panel-header">
+        <h2>Current Order</h2>
+        <button type="button" id="btnRepeatLastOrder" class="btn btn-small" aria-label="Repeat last order">Repeat last order</button>
+      </div>
+      <div class="cart-wrap">
+        <table class="cart-table" aria-label="Cart items">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+        <p class="cart-subtotal">Subtotal: <span id="cartSubtotal">₹0.00</span></p>
+      </div>
+      <div class="billing-section">
+        <h3 class="billing-section-title">Billing</h3>
+        <div class="billing-groups-grid">
+        <div class="billing-group billing-group-order">
+          <h4 class="billing-group-label">Order details</h4>
+          <div class="form-row-inline">
+            <div class="form-row">
+              <label for="billDate">Date</label>
+              <input type="date" id="billDate" aria-label="Bill date" />
+            </div>
+            <div class="form-row">
+              <label for="billTime">Time</label>
+              <input type="time" id="billTime" aria-label="Bill time" step="1" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="billNumberInput">Bill #</label>
+            <input type="text" id="billNumberInput" placeholder="Auto" aria-label="Bill number (leave blank for auto)" />
+          </div>
+          <div class="form-row">
+            <label for="tableNumber">Table #</label>
+            <input type="text" id="tableNumber" placeholder="e.g. 5" aria-label="Table number" />
+          </div>
+          <div class="form-row">
+            <label for="kotNumber">KOT No.</label>
+            <input type="text" id="kotNumber" placeholder="Optional" aria-label="KOT number" />
+          </div>
+          <div class="form-row">
+            <label for="waiterName">Waiter Name</label>
+            <input type="text" id="waiterName" placeholder="Waiter name" aria-label="Waiter name" />
+          </div>
+          <div class="form-row">
+            <label for="orderPhone">Phone</label>
+            <input type="tel" id="orderPhone" placeholder="Customer/order phone" aria-label="Phone number" />
+          </div>
+        </div>
+        <div class="billing-group billing-group-payment">
+          <h4 class="billing-group-label">Payment & discount</h4>
+          <div class="form-row">
+            <label for="paymentMode">Payment Mode</label>
+            <select id="paymentMode" aria-label="Payment mode">
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="UPI">UPI</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Discount</label>
+            <div class="discount-row">
+              <input type="number" id="discountValue" min="0" step="0.01" placeholder="0" aria-label="Discount value" />
+              <select id="discountType" aria-label="Discount type">
+                <option value="amount">₹</option>
+                <option value="percent">%</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="billing-group billing-group-tax">
+          <h4 class="billing-group-label">Tax & charges</h4>
+          <div class="form-row">
+            <label for="cgstPercent">CGST %</label>
+            <input type="number" id="cgstPercent" min="0" max="100" step="0.01" value="0" aria-label="CGST percentage" />
+          </div>
+          <div class="form-row">
+            <label for="sgstPercent">SGST %</label>
+            <input type="number" id="sgstPercent" min="0" max="100" step="0.01" value="0" aria-label="SGST percentage" />
+          </div>
+          <div class="form-row">
+            <label for="serviceCharge">Service Charge (₹)</label>
+            <input type="number" id="serviceCharge" min="0" step="0.01" value="0" aria-label="Service charge" />
+          </div>
+        </div>
+        </div>
+        <div class="totals-block">
+          <p>Subtotal: <span id="billingSubtotal">₹0.00</span></p>
+          <p>Discount: <span id="billingDiscount">−₹0.00</span></p>
+          <p>CGST: <span id="billingCgst">₹0.00</span></p>
+          <p>SGST: <span id="billingSgst">₹0.00</span></p>
+          <p>Service Charge: <span id="billingServiceCharge">₹0.00</span></p>
+          <p class="grand-total">Grand Total: <span id="grandTotal">₹0.00</span></p>
+        </div>
+        <div class="cart-actions">
+          <button type="button" id="btnSaveBill" class="btn btn-primary" aria-label="Save bill">Save Bill</button>
+          <button type="button" id="btnClearBill" class="btn btn-secondary" aria-label="Clear bill">Clear Bill</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Receipt preview -->
+    <section class="panel panel-receipt pos-panel" id="panelReceipt" data-panel="receipt" role="tabpanel" aria-labelledby="tabReceipt">
+      <div class="panel-header panel-header-receipt">
+        <h2>Receipt</h2>
+        <div class="receipt-controls-row">
+          <div class="receipt-template-select">
+            <label for="receiptTemplate">Template</label>
+            <select id="receiptTemplate" aria-label="Receipt template">
+              <option value="classic">Classic Restaurant Receipt</option>
+              <option value="modern">Modern POS Invoice</option>
+              <option value="crumble">Crumble POS Receipt</option>
+            </select>
+            <button type="button" id="btnAddTemplate" class="btn btn-small" aria-label="Add template from PDF or image">Add template</button>
+          </div>
+          <div class="receipt-actions">
+            <button type="button" id="btnGeneratePdf" class="btn btn-primary" aria-label="Generate PDF">Generate PDF</button>
+            <button type="button" id="btnPrintReceipt" class="btn btn-secondary" aria-label="Print receipt">Print Receipt</button>
+          </div>
+        </div>
+      </div>
+      <input type="file" id="addTemplateFileInput" accept=".pdf,image/png,image/jpeg,image/jpg" class="hidden" aria-label="Choose PDF or image for template" />
+      <div id="printReceiptWrapper" class="print-receipt-wrapper">
+        <div id="receiptPreview" class="receipt-preview receipt-classic" aria-live="polite" aria-label="Live receipt preview"></div>
+      </div>
+    </section>
+        </div>
+      </main>
+      <div id="settingsPage" class="settings-page hidden" role="region" aria-labelledby="settingsPageTitle">
+        <div class="settings-page-inner">
+          <div class="settings-page-header">
+            <button type="button" id="btnBackToPos" class="btn btn-secondary">← Back to POS</button>
+            <h1 id="settingsPageTitle" class="settings-page-title">Settings</h1>
+          </div>
+          <div class="form-row">
+            <label for="settingsDefaultTemplate">Default Receipt Template</label>
+            <select id="settingsDefaultTemplate" aria-label="Default receipt template">
+              <option value="classic">Classic Restaurant Receipt</option>
+              <option value="modern">Modern POS Invoice</option>
+              <option value="crumble">Crumble POS Receipt</option>
+              <option value="thermal">Thermal (Bill Style)</option>
+            </select>
+          </div>
+          <div class="manage-templates-section">
+            <h3>Manage templates</h3>
+            <p class="manage-templates-hint">Custom PDF and image templates. Add via &quot;Add template&quot; in the Receipt panel.</p>
+            <div id="manageTemplatesList" class="manage-templates-list"></div>
+          </div>
+          <div id="storageUsage" class="storage-usage">
+            <p>Storage: <span id="storageUsageText">--</span></p>
+          </div>
+          <div class="backup-restore">
+            <button type="button" id="btnExportData" class="btn btn-secondary" aria-label="Export all data">Export data</button>
+            <button type="button" id="btnImportData" class="btn btn-secondary" aria-label="Import data">Import data</button>
+            <input type="file" id="importDataInput" accept=".json" class="hidden" aria-label="Select file to import" />
+          </div>
+          <p class="data-notice">All data is stored only on this device. No data is sent to any server.</p>
+        </div>
+      </div>
+
+      <div id="previousBillsPage" class="previous-bills-page hidden" role="region" aria-labelledby="previousBillsPageTitle">
+        <div class="previous-bills-page-inner">
+          <div class="previous-bills-page-header">
+            <button type="button" id="btnBackToPosFromBills" class="btn btn-secondary">← Back to POS</button>
+            <h1 id="previousBillsPageTitle" class="previous-bills-page-title">Previous Bills</h1>
+          </div>
+          <p class="previous-bills-hierarchy-hint">Sessions → Bills. Expand a session to see its bills; expand a bill to see full details.</p>
+          <div class="previous-bills-toolbar">
+            <div class="form-row previous-bills-search">
+              <label for="previousBillsSearchInput" class="visually-hidden">Search by Bill #</label>
+              <input type="text" id="previousBillsSearchInput" placeholder="Search by Bill #" aria-label="Search bill number" />
+            </div>
+            <div class="previous-bills-actions">
+              <button type="button" id="btnPreviousBillsExportJson" class="btn btn-small" aria-label="Export bills as JSON">Export JSON</button>
+              <button type="button" id="btnPreviousBillsExportCsv" class="btn btn-small" aria-label="Export bills as CSV">Export CSV</button>
+            </div>
+          </div>
+          <div id="previousBillsContent" class="previous-bills-content"></div>
+        </div>
+      </div>
+    </div>
+
+  <!-- Mobile tab bar (visible only on small viewports) -->
+  <nav class="pos-tabbar" id="posTabbar" aria-label="Switch section" hidden>
+    <button type="button" class="pos-tabbar-btn active" id="tabMenu" data-panel="menu" role="tab" aria-selected="true" aria-controls="panelMenu">Menu</button>
+    <button type="button" class="pos-tabbar-btn" id="tabOrder" data-panel="order" role="tab" aria-selected="false" aria-controls="panelOrder">Order</button>
+    <button type="button" class="pos-tabbar-btn" id="tabReceipt" data-panel="receipt" role="tab" aria-selected="false" aria-controls="panelReceipt">Receipt</button>
+  </nav>
+  </div>
+
+  <!-- Modal: Restaurant form -->
+  <div id="modalRestaurant" class="modal" role="dialog" aria-labelledby="modalRestaurantTitle" aria-modal="true" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <h2 id="modalRestaurantTitle">Add Restaurant</h2>
+      <form id="formRestaurant">
+        <input type="hidden" id="restaurantId" />
+        <div class="form-row">
+          <label for="restaurantName">Restaurant Name</label>
+          <input type="text" id="restaurantName" required aria-label="Restaurant name" />
+        </div>
+        <div class="form-row">
+          <label for="restaurantAddress">Address</label>
+          <textarea id="restaurantAddress" rows="2" aria-label="Address"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="restaurantPhone">Phone</label>
+          <input type="text" id="restaurantPhone" aria-label="Phone number" />
+        </div>
+        <div class="form-row">
+          <label for="restaurantGst">GST Number</label>
+          <input type="text" id="restaurantGst" aria-label="GST number" />
+        </div>
+        <div class="form-row">
+          <label>Logo</label>
+          <div id="logoDropZone" class="logo-drop-zone" role="button" tabindex="0" aria-label="Drop logo image or click to upload">
+            <span class="logo-placeholder">Drop PNG/JPG or click</span>
+            <img id="logoPreview" class="logo-preview hidden" alt="Restaurant logo" />
+            <input type="file" id="logoInput" accept="image/png,image/jpeg,image/jpg" class="hidden" aria-label="Upload logo" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary modal-close" data-modal="modalRestaurant">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Restaurant</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Menu (list of items) -->
+  <div id="modalManageMenu" class="modal" role="dialog" aria-labelledby="modalManageMenuTitle" aria-modal="true" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-wide">
+      <h2 id="modalManageMenuTitle">Manage Menu</h2>
+      <div class="manage-menu-toolbar">
+        <button type="button" id="btnAddMenuItem" class="btn btn-primary" aria-label="Add menu item">Add item</button>
+        <button type="button" id="btnDownloadMenu" class="btn btn-secondary" aria-label="Download menu as CSV">Download menu</button>
+        <label class="btn btn-secondary" for="menuBulkUploadCsv">Bulk upload CSV</label>
+        <input type="file" id="menuBulkUploadCsv" accept=".csv,text/csv" class="hidden" aria-label="Upload CSV (Item Type, Item, Price)" />
+      </div>
+      <div id="csvImportPanel" class="csv-import-panel hidden" aria-live="polite">
+        <div id="csvImportLoader" class="csv-import-loader">
+          <span class="csv-import-spinner" aria-hidden="true"></span>
+          <span id="csvImportStatusText">Processing CSV…</span>
+        </div>
+        <div id="csvImportLog" class="csv-import-log" role="log" aria-label="Import log"></div>
+      </div>
+      <div id="manageMenuList" class="manage-menu-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary modal-close" data-modal="modalManageMenu">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Menu item form -->
+  <div id="modalMenuItem" class="modal" role="dialog" aria-labelledby="modalMenuItemTitle" aria-modal="true" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <h2 id="modalMenuItemTitle">Add Menu Item</h2>
+      <form id="formMenuItem">
+        <input type="hidden" id="menuItemId" />
+        <div class="form-row">
+          <label for="menuItemName">Item Name</label>
+          <input type="text" id="menuItemName" required aria-label="Item name" />
+        </div>
+        <div class="form-row">
+          <label for="menuItemCategory">Category</label>
+          <select id="menuItemCategory" aria-label="Category">
+            <option value="Starters">Starters</option>
+            <option value="Main Course">Main Course</option>
+            <option value="Desserts">Desserts</option>
+            <option value="Beverages">Beverages</option>
+          </select>
+          <input type="text" id="menuItemCategoryNew" placeholder="Or type new category" aria-label="New category name" />
+        </div>
+        <div class="form-row">
+          <label for="menuItemPrice">Price (₹)</label>
+          <input type="number" id="menuItemPrice" min="0" step="0.01" required aria-label="Price" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary modal-close" data-modal="modalMenuItem">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Field mapping (for PDF template) -->
+  <div id="modalFieldMapping" class="modal" role="dialog" aria-labelledby="modalFieldMappingTitle" aria-modal="true" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-wide">
+      <h2 id="modalFieldMappingTitle">Map PDF form fields</h2>
+      <p class="field-mapping-hint">Match each receipt field to your PDF form field name. Use &quot;—&quot; if not in PDF.</p>
+      <div id="fieldMappingRows" class="field-mapping-rows"></div>
+      <div class="form-row">
+        <label for="newTemplateName">Template name</label>
+        <input type="text" id="newTemplateName" placeholder="e.g. My Receipt" aria-label="Template name" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary modal-close" data-modal="modalFieldMapping">Cancel</button>
+        <button type="button" id="btnSavePdfTemplate" class="btn btn-primary">Save template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Bulk Bills Generator -->
+  <div id="modalBulkBills" class="modal" role="dialog" aria-labelledby="modalBulkBillsTitle" aria-modal="true" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-wide modal-bulk-bills">
+      <h2 id="modalBulkBillsTitle">Bulk Bills Generator</h2>
+      <div class="bulk-bills-form">
+        <div class="billing-group">
+          <h4 class="billing-group-label">Import from CSV (optional)</h4>
+          <p class="bulk-csv-hint">Provide <strong>exact dates</strong> (and optionally <strong>bills count</strong>) per batch in CSV. Use column <code>date</code> for a single date per row, or <code>dateFrom</code> and <code>dateTo</code> for a range. Add <code>billsCount</code> to set count per batch. Other inputs use the form and are randomized per bill.</p>
+          <div class="form-row">
+            <label for="bulkCsvInput" class="visually-hidden">Paste CSV: date or dateFrom, dateTo, billsCount</label>
+            <textarea id="bulkCsvInput" class="bulk-csv-input" rows="4" placeholder="date,billsCount&#10;2025-01-01,50&#10;2025-01-02,30&#10;2025-01-03,40" aria-label="Paste CSV with date (or dateFrom, dateTo) and optionally billsCount per batch"></textarea>
+          </div>
+        </div>
+        <div class="billing-group">
+          <h4 class="billing-group-label">Restaurant & count</h4>
+          <div class="form-row">
+            <label for="bulkRestaurantSelect">Restaurant</label>
+            <select id="bulkRestaurantSelect" aria-label="Select restaurant for bulk bills"></select>
+          </div>
+          <div class="form-row">
+            <label for="bulkBillsCount">Bills count (max 1000)</label>
+            <input type="number" id="bulkBillsCount" min="1" max="1000" value="50" aria-label="Number of bills to generate" />
+          </div>
+        </div>
+        <div class="billing-group">
+          <h4 class="billing-group-label">Date range</h4>
+          <div class="form-row-inline">
+            <div class="form-row">
+              <label for="bulkDateFrom">From</label>
+              <input type="date" id="bulkDateFrom" aria-label="Start date" />
+            </div>
+            <div class="form-row">
+              <label for="bulkDateTo">To</label>
+              <input type="date" id="bulkDateTo" aria-label="End date" />
+            </div>
+          </div>
+        </div>
+        <div class="billing-group">
+          <h4 class="billing-group-label">Time range</h4>
+          <div class="form-row-inline">
+            <div class="form-row">
+              <label for="bulkTimeFrom">From</label>
+              <input type="time" id="bulkTimeFrom" value="09:00" aria-label="Start time" step="1" />
+            </div>
+            <div class="form-row">
+              <label for="bulkTimeTo">To</label>
+              <input type="time" id="bulkTimeTo" value="22:00" aria-label="End time" step="1" />
+            </div>
+          </div>
+        </div>
+        <div class="billing-group">
+          <h4 class="billing-group-label">Price range per bill (grand total ₹)</h4>
+          <div class="form-row-inline">
+            <div class="form-row">
+              <label for="bulkPriceMin">Min</label>
+              <input type="number" id="bulkPriceMin" min="0" step="1" value="200" aria-label="Minimum grand total per bill" />
+            </div>
+            <div class="form-row">
+              <label for="bulkPriceMax">Max</label>
+              <input type="number" id="bulkPriceMax" min="0" step="1" value="1500" aria-label="Maximum grand total per bill" />
+            </div>
+          </div>
+        </div>
+        <div class="billing-group">
+          <h4 class="billing-group-label">Distribution</h4>
+          <div class="form-row">
+            <label>Mode</label>
+            <select id="bulkDistMode" aria-label="Distribution mode">
+              <option value="weights">Weights</option>
+              <option value="buckets">Buckets (exact counts)</option>
+              <option value="preset">Preset</option>
+            </select>
+          </div>
+          <div id="bulkDistPresetRow" class="form-row">
+            <label for="bulkPresetSelect">Load preset</label>
+            <select id="bulkPresetSelect" aria-label="Select preset">
+              <option value="">-- Select preset --</option>
+            </select>
+            <button type="button" id="bulkPresetApply" class="btn btn-small">Apply</button>
+            <button type="button" id="bulkPresetSave" class="btn btn-small btn-secondary">Save current as preset</button>
+            <button type="button" id="bulkPresetDelete" class="btn btn-small btn-secondary">Delete selected</button>
+          </div>
+          <div class="bulk-dist-grid">
+            <div class="bulk-dist-dim">
+              <span class="bulk-dist-label">Date (3 buckets)</span>
+              <div id="bulkDateWeights" class="bulk-weights">
+                <input type="number" min="0" step="0.1" placeholder="W1" aria-label="Date weight 1" />
+                <input type="number" min="0" step="0.1" placeholder="W2" aria-label="Date weight 2" />
+                <input type="number" min="0" step="0.1" placeholder="W3" aria-label="Date weight 3" />
+              </div>
+              <div id="bulkDateBuckets" class="bulk-buckets hidden">
+                <input type="number" min="0" placeholder="Count 1" aria-label="Date count 1" />
+                <input type="number" min="0" placeholder="Count 2" aria-label="Date count 2" />
+                <input type="number" min="0" placeholder="Count 3" aria-label="Date count 3" />
+              </div>
+            </div>
+            <div class="bulk-dist-dim">
+              <span class="bulk-dist-label">Time (3 buckets)</span>
+              <div id="bulkTimeWeights" class="bulk-weights">
+                <input type="number" min="0" step="0.1" placeholder="W1" aria-label="Time weight 1" />
+                <input type="number" min="0" step="0.1" placeholder="W2" aria-label="Time weight 2" />
+                <input type="number" min="0" step="0.1" placeholder="W3" aria-label="Time weight 3" />
+              </div>
+              <div id="bulkTimeBuckets" class="bulk-buckets hidden">
+                <input type="number" min="0" placeholder="Count 1" aria-label="Time count 1" />
+                <input type="number" min="0" placeholder="Count 2" aria-label="Time count 2" />
+                <input type="number" min="0" placeholder="Count 3" aria-label="Time count 3" />
+              </div>
+            </div>
+            <div class="bulk-dist-dim">
+              <span class="bulk-dist-label">Price (3 buckets)</span>
+              <div id="bulkPriceWeights" class="bulk-weights">
+                <input type="number" min="0" step="0.1" placeholder="W1" aria-label="Price weight 1" />
+                <input type="number" min="0" step="0.1" placeholder="W2" aria-label="Price weight 2" />
+                <input type="number" min="0" step="0.1" placeholder="W3" aria-label="Price weight 3" />
+              </div>
+              <div id="bulkPriceBuckets" class="bulk-buckets hidden">
+                <input type="number" min="0" placeholder="Count 1" aria-label="Price count 1" />
+                <input type="number" min="0" placeholder="Count 2" aria-label="Price count 2" />
+                <input type="number" min="0" placeholder="Count 3" aria-label="Price count 3" />
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <button type="button" id="bulkSpreadEvenly" class="btn btn-small btn-secondary">Spread evenly</button>
+          </div>
+        </div>
+        <div class="billing-group">
+          <h4 class="billing-group-label">Options</h4>
+          <div class="form-row">
+            <label for="bulkWaiterNames">Waiter names (comma-separated)</label>
+            <input type="text" id="bulkWaiterNames" placeholder="Waiter A, Waiter B" aria-label="Waiter names" />
+          </div>
+          <div class="form-row">
+            <label for="bulkTableNumbers">Table numbers (comma-separated, e.g. 1,2,3,4,5)</label>
+            <input type="text" id="bulkTableNumbers" placeholder="1,2,3,4,5" aria-label="Table numbers" />
+          </div>
+          <div class="form-row-inline">
+            <div class="form-row">
+              <label for="bulkMinItems">Min items per bill</label>
+              <input type="number" id="bulkMinItems" min="1" max="20" value="2" aria-label="Min line items" />
+            </div>
+            <div class="form-row">
+              <label for="bulkMaxItems">Max items per bill</label>
+              <input type="number" id="bulkMaxItems" min="1" max="20" value="8" aria-label="Max line items" />
+            </div>
+          </div>
+          <div class="form-row-inline">
+            <div class="form-row">
+              <label for="bulkCgstPercent">CGST %</label>
+              <input type="number" id="bulkCgstPercent" min="0" max="100" step="0.01" value="9" aria-label="CGST percentage for bulk bills" />
+            </div>
+            <div class="form-row">
+              <label for="bulkSgstPercent">SGST %</label>
+              <input type="number" id="bulkSgstPercent" min="0" max="100" step="0.01" value="9" aria-label="SGST percentage for bulk bills" />
+            </div>
+          </div>
+        </div>
+        <div id="bulkBillsSummary" class="bulk-bills-summary hidden"></div>
+        <div id="bulkSessionsList" class="bulk-sessions hidden"></div>
+        <div id="bulkBillsLiveView" class="bulk-bills-live-view hidden">
+          <div class="bulk-bills-live-header">
+            <span class="csv-import-spinner" aria-hidden="true"></span>
+            <span id="bulkBillsLiveProgress" aria-live="polite">Generating… 0 / 0</span>
+          </div>
+          <div id="bulkBillsLiveList" class="bulk-bills-live-list" role="log" aria-label="Bills being generated"></div>
+        </div>
+        <div id="bulkBillsLoader" class="bulk-bills-loader hidden">
+          <span class="csv-import-spinner" aria-hidden="true"></span>
+          <span>Generating bills…</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary modal-close" data-modal="modalBulkBills">Close</button>
+        <button type="button" id="bulkBillsPreview" class="btn btn-secondary">Preview</button>
+        <button type="button" id="bulkBillsGenerate" class="btn btn-primary">Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: View Bill (for Previous Bills view/reload/reprint) -->
+  <div id="modalViewBill" class="modal" role="dialog" aria-labelledby="modalViewBillTitle" aria-modal="true" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-wide">
+      <h2 id="modalViewBillTitle">Bill Details</h2>
+      <div id="viewBillContent" class="view-bill-content"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary modal-close" data-modal="modalViewBill">Close</button>
+        <button type="button" id="btnReloadBill" class="btn btn-primary" aria-label="Reload this bill into cart">Reload</button>
+        <button type="button" id="btnReprintBill" class="btn btn-secondary" aria-label="Reprint this bill">Reprint</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

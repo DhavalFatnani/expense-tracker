@@ -1,0 +1,17 @@
+services:
+  bills-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bills-ui
+    ports:
+      - "5050:5050"
+    environment:
+      - PLAYWRIGHT_HEADLESS=true
+    volumes:
+      - ./output:/app/output
+      - ./auth.json:/app/auth.json
+      - ./restaurant_details.json:/app/restaurant_details.json
+      - ./bill_input.csv:/app/bill_input.csv
+      - ./bills.csv:/app/bills.csv
+    restart: unless-stopped

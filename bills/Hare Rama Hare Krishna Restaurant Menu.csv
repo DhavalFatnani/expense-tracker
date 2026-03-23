@@ -1,0 +1,329 @@
+Item Type,Item,Price
+HotSpot,Tea,25
+HotSpot,Without Sugar Tea,30
+HotSpot,Filter Coffee,35
+HotSpot,Nescafe,40
+HotSpot,Bournvita,40
+HotSpot,Hot Chocolate,40
+HotSpot,Milk Glass,50
+Cool Coolers,Lassi (Sweet/Salty),65
+Cool Coolers,Kesar Lassi,75
+Cool Coolers,Rose Lassi,75
+Cool Coolers,Mango Lassi,85
+Cool Coolers,Butter Milk,34
+Cool Coolers,Soft Drinks (300 Ml.),25
+Cool Coolers,Soft Drinks (500 Ml.),50
+Cool Coolers,Soft Drinks (1.1/4 Ltr.),75
+Cool Coolers,Frooti Mango,20
+Cool Coolers,Maaza,25
+Cool Coolers,Soda,15
+Cool Coolers,Fresh Lime Soda (Sweet/Salty),40
+Cool Coolers,Fresh Lime Water,25
+Cool Coolers,Ginger Lemon,60
+Cool Coolers,500 Ml. Soda,25
+Cool Coolers,Water Packeged,20
+Extras,Extra Chetney (Wati),5
+Extras,Extra Samber (Wati),5
+Extras,Extra Plate Samber / Dal / Rasam,25
+Extras,Extra Paneer / Extra Cheese,15
+Extras,Extra Butter/Ghee,15
+Extras,Extra Raitha (Wati),10
+Extras,Extra Eszhwan Sauce Wati,10
+Extras,Extra Ice Cream,18
+Juice Milkshakes,Mosambi,85
+Juice Milkshakes,Orange,85
+Juice Milkshakes,Ganga Jamuna,85
+Juice Milkshakes,Mara Mari,90
+Juice Milkshakes,Cocktail,105
+Juice Milkshakes,Pineapple,95
+Juice Milkshakes,Apple,110
+Juice Milkshakes,Grapes,100
+Juice Milkshakes,Water Melon,85
+Juice Milkshakes,Carrot,80
+Juice Milkshakes,Anar,115
+Milkshakes,Chickoo,115
+Milkshakes,Apple,130
+Milkshakes,Rose,115
+Milkshakes,Kesar,115
+Milkshakes,Vanila,115
+Milkshakes,Banana,115
+Milkshakes,Strawberry Pulp,115
+Milkshakes,Mango Pulp,115
+Milkshakes,Seetafal (Seasonal),165
+Milkshakes,Mango (Seasonal),165
+Milkshakes,Strawberry (Seasonal),165
+Milkshakes,Cold Coffee,115
+Milkshakes,Chocolate,115
+Milkshakes,Thandai Milkshake,120
+Dry Fruit Milk Shakes,Anjeer,195
+Dry Fruit Milk Shakes,Kaju Anjeer,195
+Dry Fruit Milk Shakes,Mix Dry Fruits,205
+Dry Fruit Milk Shakes,Badam Pista,195
+Falooda's,Royal Falooda,125
+Falooda's,Kesar Falooda,125
+Falooda's,Kulfi Falooda,140
+Falooda's,Gadbud,165
+Falooda's,Krishna's Sp. Falooda,165
+Sabzziyan,Tomato Bharta,160
+Sabzziyan,Tomato Masala,160
+Sabzziyan,Nav Rathan Kurma,160
+Sabzziyan,Veg. Hariyali,175
+Sabzziyan,Veg. Jaipuri,175
+Sabzziyan,Veg. Jalfrezi,175
+Sabzziyan,Veg. Handi,175
+Sabzziyan,Veg Kada,175
+Sabzziyan,Veg. Diwani Handi,200
+Sabzziyan,Veg. Kadai Boona,200
+Sabzziyan,Baby Corn Masala,175
+Sabzziyan,Stuff Simla,155
+Sabzziyan,Stuff Tomato,155
+Sabzziyan,Veg. Peshavari,200
+Sabzziyan,Dum Alu Kashmiri,165
+Sabzziyan,Dum Alu Punjabi,155
+Sabzziyan,Kaju Mutter,210
+Sabzziyan,Kaju Masala,220
+Sabzziyan,Koya Kaju,220
+Sabzziyan,Mushroom Kadai,195
+Sabzziyan,Mushroom Handi,195
+Sabzziyan,Baby Corn Kadai,180
+Sabzziyan,Baby Corn Handi,180
+Sabzziyan,Chole Bathure,195
+Sabzziyan,Lasoni Palak,155
+Sabzziyan,Alu Mutter / Alu Simla,125
+Sabzziyan,Alu Palak / Alu Gobi,125
+Sabzziyan,Green Peas Masala,135
+Sabzziyan,Chana Masala,135
+Sabzziyan,Bhendi Masala,125
+Sabzziyan,Mushroom Masala,155
+Sabzziyan,Mushroom Tawa Bhaji,195
+Sabzziyan,Veg. Tawa,175
+Sabzziyan,Veg. Kofta,165
+Sabzziyan,Nargis Kofta,170
+Sabzziyan,Cheese Kofta,195
+Sabzziyan,Malai Kofta,185
+Sabzziyan,Methi Malai Mutter,165
+Sabzziyan,Veg. Kurma,150
+Sabzziyan,Methi Masala,150
+Sabzziyan,Bhendi Fry,145
+Sabzziyan,Boiled Veg Dry,155
+Sabzziyan,Veg. Makhanwala,160
+Sabzziyan,Veg. Chilli-milli,165
+Sabzziyan,Veg. Hyderabadi,170
+Sabzziyan,Veg. Kolhapuri,160
+Sabzziyan,Mix. Veg.,160
+Sabzziyan,Tomato Burji,160
+Mumbai Favourites,Pav Bhaji,130
+Mumbai Favourites,Jain Pav Bhaji,140
+Mumbai Favourites,Paneer Pav Bhaji,160
+Mumbai Favourites,Cheese Pav Bhaji,160
+Mumbai Favourites,Khada Pav Bhaji,140
+Mumbai Favourites,Krishna Sp. Pav Bhaji,180
+Mumbai Favourites,Tawa Pulav,155
+Mumbai Favourites,Paneer Tawa Pulav,175
+Mumbai Favourites,Cheese Tawa Pulav,175
+Mumbai Favourites,Mushroom Tawa Pulav,175
+Mumbai Favourites,Only Bhaji,120
+Mumbai Favourites,Extra Pav With Butter 1 Pc.,15
+Mumbai Favourites,Masala Pav (2 pieces),100
+Chaat,Pani Puri,45
+Chaat,Sev Puri,50
+Chaat,Bhel Puri,50
+Chaat,Dahi Puri,60
+Pizza,Krishna Special Pizza,175
+Pizza,Veg. Pizza,150
+Pizza,Cheese Pizza,160
+Pizza,Tomato Pizza,150
+Pizza,Mushroom Pizza,160
+Pizza,Paneer Pizza,160
+Pizza,Pineapple Pizza,160
+Sandwich,Bread Butter,55
+Sandwich,Bread Toast Butter,55
+Sandwich,Bread Jam,55
+Sandwich,Bread Toast Jam,60
+Sandwich,Veg. Sandwich,65
+Sandwich,Chatni Sandwich,50
+Sandwich,Veg. Toast Sandwich,70
+Sandwich,Club Sandwich,120
+Sandwich,Tomato Omlet Sandwich,70
+Sandwich,Toast Omlet Sandwich,80
+Sandwich,Veg. Grilled Sandwich,120
+Sandwich,Veg. Cheese Grill Sandwich,140
+Sandwich,Cheese Sandwich,85
+Sandwich,Toast Cheese Sandwich,90
+Sandwich,Bread Slice (2 Pieces),15
+Sandwich,Russian Sandwich,110
+Sandwich,Cheese Chilly Toast Sandwich,110
+Lite Bites,Punjabi Samosa,50
+Lite Bites,Potato Wada,50
+Lite Bites,Veg. Cutlet,50
+Lite Bites,Paneer Pakoda / Cheese Pakoda,125
+Lite Bites,Mix Pakoda,80
+Lite Bites,Misal Pav,70
+Lite Bites,Dahi Missal Pav,80
+Lite Bites,Pav,8
+Roti ki Tokri,Chapati,8
+Roti ki Tokri,Butter Chapati,12
+Roti ki Tokri,Roti,18
+Roti ki Tokri,Butter Roti,23
+Roti ki Tokri,Methi Roti.,26
+Roti ki Tokri,Methi Butter Roti.,32
+Roti ki Tokri,Pudina Roti,32
+Roti ki Tokri,Butter Pudina Roti,32
+Roti ki Tokri,Kulcha,30
+Roti ki Tokri,Butter Kulch,35
+Roti ki Tokri,Masala Kulcha,70
+Roti ki Tokri,Cheese Kulcha,70
+Roti ki Tokri,Paratha,50
+Roti ki Tokri,Butter Paratha,60
+Roti ki Tokri,Pudina Paratha,55
+Roti ki Tokri,Butter Pudina Paratha,55
+Roti ki Tokri,Alu Paratha,75
+Roti ki Tokri,Methi Paratha,55
+Roti ki Tokri,Stuffed Paratha,80
+Roti ki Tokri,Cheese Paratha / Paneer Paratha,100
+Roti ki Tokri,Naan,50
+Roti ki Tokri,Butter Naan,60
+Roti ki Tokri,Cheese Naan,95
+Roti ki Tokri,Garlic Naan,75
+Roti ki Tokri,Butter Garlic Naan,85
+Roti ki Tokri,Cheese Garlic Naan,105
+Roti ki Tokri,Kashmiri Naan,95
+Roti ki Tokri,Bhature (1pc.),50
+Roti ki Tokri,Puri (5pc.),55
+Raita & Papad,Fry Papad,25
+Raita & Papad,Roasted Papad,20
+Raita & Papad,Masala Papad,45
+Raita & Papad,Roasted Masala Papad,45
+Raita & Papad,Green Salad,75
+Raita & Papad,Vegetable Raitha,80
+Raita & Papad,Boondi Raitha,85
+Raita & Papad,Pineapple Raitha,90
+Raita & Papad,Plain Curd,70
+Thali,Lunch/Dinner,125
+Thali,Lunch/Dinner With Pulav,140
+Thali,Punjabi Thali,195
+Starters,Veg. Lolly Pop,145
+Starters,Idli Chilly Fry,145
+Starters,Veg. Spring Roll,160
+Starters,Veg. Crispy,160
+Starters,Paneer Chilly,195
+Starters,Paneer Manchurian,195
+Starters,Mushroom Manchurian Dry,175
+Starters,Mushroom Chilly Dry,175
+Starters,Veg. Manchurian,150
+Starters,Veg. 65,150
+Starters,Paneer 65,195
+Starters,Paneer Crispy,205
+Starters,Paneer Pepper Chilly Dry,195
+Starters,Green Paneer Pepper Chilly Dry,195
+Starters,Veg. Koliwada,160
+Starters,Chinese Bhel,135
+Starters,Paneer Tikka Dry,205
+Starters,Harabara Kabab,160
+Starters,Gobi Manchurian,145
+Starters,Potato Chilly Dry,145
+Soup,Cream Of Tomato Soup,90
+Soup,Cream Of Veg. Soup,90
+Soup,Sweet Corn Plain Soup,90
+Soup,Sweet Corn Veg. Soup,95
+Soup,Sweet Corn Mushroom Soup,95
+Soup,Cream Of Baby Corn Soup,95
+Soup,Veg. Clear Soup,80
+Soup,Hot & Sour Soup,100
+Soup,Veg. Manchow Soup,100
+Fasting,Sweet Kachori,75
+Fasting,Sabudana Vada,70
+Fasting,Potato Chips,70
+Fasting,Potato Toast,70
+Southern Treat,Steam Idli,50
+Southern Treat,Idli Vada,65
+Southern Treat,Medu Vada,70
+Southern Treat,Rasam Idli,50
+Southern Treat,Rasam Vada,70
+Southern Treat,Idli Fry,70
+Southern Treat,Idli Dahi,85
+Southern Treat,Dahi Wada,85
+Southern Treat,Upma (S.a.m. to 11a.m.),55
+Dosa,Onion Rawa Masala Dosa,95
+Dosa,Paper Sada Dosa,130
+Dosa,Paper Masala Dosa,150
+Dosa,Uttappa,70
+Dosa,Coconut Uttapa,85
+Dosa,Onion Uttappa,85
+Dosa,Sada Dosa,60
+Dosa,Butter Sada Dosa,75
+Dosa,Cheese Sada Dosa,85
+Dosa,Set Dosa,75
+Dosa,Masala Dosa,75
+Dosa,Mysore Sada Dosa,65
+Dosa,Three-in-one Set Dosa,90
+Dosa,Mysore Masala Dosa,80
+Dosa,Schezwanz Sada Dosa,80
+Dosa,Palak Sada Dosa,80
+Dosa,Palak Masala Dosa,95
+Dosa,Rawa Sada Dosa,70
+Dosa,Onion Rawa Sada Dosa,75
+Dosa,Tomato Uttappa,85
+Dosa,Tomato Onion Uttappa,90
+Dosa,Masala Uttappa,90
+Dosa,Tomato Omlet,85
+Dosa,Puri Bhaji,90
+Dosa,(Butter & Ghee Charged Extra),15
+Dosa,(Paneer & Cheese Charged Extra),25
+Dosa,Spring Dosa,95
+Dosa,Butter Spring Dosa,110
+Dosa,Cheese Spring Dosa,120
+Dosa,Paneer Spring Dosa,120
+Paneer Delicacies,Paneer Mutter / Paneer Palak,180
+Paneer Delicacies,Paneer Butter Masala,190
+Paneer Delicacies,Paneer Makhhanwala,190
+Paneer Delicacies,Paneer Burji,190
+Paneer Delicacies,Paneer Kadi / Paneer Handi,200
+Paneer Delicacies,Paneer Kurma,190
+Paneer Delicacies,Paneer Mushroom Masala,190
+Paneer Delicacies,Paneer Tawa,210
+Paneer Delicacies,Paneer Pasanda,210
+Paneer Delicacies,Paneer Kofta,190
+Paneer Delicacies,Paneer Methi Masala,190
+Paneer Delicacies,Sai Paneer,190
+Paneer Delicacies,Paneer Kolapuri,190
+Paneer Delicacies,Paneer Masala,190
+Paneer Delicacies,Paneer Channa,190
+Krishna Ki Kashiyat,Paneer Tikka Masala,215
+Krishna Ki Kashiyat,Paneer Lajawab,215
+Krishna Ki Kashiyat,Veg. Tiranga,215
+Krishna Ki Kashiyat,Veg. Maharaja,215
+Krishna Ki Kashiyat,Veg. Patiyala,215
+Krishna Ki Kashiyat,Veg. Special Krishna,215
+Dal Specialities,Dal Fry,110
+Dal Specialities,Butter Dal Fry,125
+Dal Specialities,Dal Fry Tadka,125
+Dal Specialities,Dal Palak,130
+Dal Specialities,Dal Khohury,130
+Basmati,Veg. Pulav,150
+Basmati,Paneer Pulav,180
+Basmati,Cheese Pulav,180
+Basmati,Green Peas Pulav,150
+Basmati,Kashmiri Pulav,155
+Basmati,Krishna Spl. Biryani,155
+Basmati,Veg. Biryani,160
+Basmati,Paneer Biryani,180
+Basmati,Dum Biryani,195
+Basmati,Cheese Biryani,185
+Basmati,Hyderabadi Biryani,180
+Basmati,Veg Handi Biryani,175
+Basmati,Mushroom Biryani,175
+Basmati,Mushroom Handi Biryani,185
+Basmati,Paneer Handi Biryani,185
+Basmati,Kashmiri Biryani,165
+Basmati,Palak Khichidi,145
+Basmati,Dal Khichidi,130
+Basmati,Veg. Dal Khichdi,150
+Basmati,Dal Palak Khichidi,145
+Basmati,Dal Khichidi.,145
+Basmati,Lemon Rice,150
+Basmati,Plain Rice,100
+Basmati,Sambar Rice/Dal Rice/Rasam Rice,100
+Basmati,Jeera Rice,130
+Basmati,Half Steam Rice,60
+Basmati,Steam Rice,105

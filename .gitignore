@@ -1,0 +1,14 @@
+# Playwright session (contains cookies / login state — do not commit)
+bills/auth.json
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.Python
+venv/
+.venv/
+env/

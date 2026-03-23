@@ -1,0 +1,6 @@
+date,time,restaurant,customer,output_filename,address,phone,item1,price1,item2,price2,item3,price3,item4,price4,item5,price5,item6,price6
+24/01/2026,18:44,Shri Hari,Dhaval,DFB_01_01,"Parel, Mumbai",9082690284,Extra Aloo Bhaji,80,Cream of Palak Soup,150,Cream of Veg Soup,155,Veg Manchow Soup,150,,,,
+27/01/2026,17:36,Shri Hari,Dhaval,DFB_01_02,"Parel, Mumbai",9082690284,Mysore Masala Dosa,155,Veg Manchow Soup,150,Veg Clear Soup,150,,,,,,
+29/01/2026,08:01,Shri Hari,Dhaval,DFB_01_03,"Parel, Mumbai",9082690284,Rava Masala Dosa,150,Lemon Coriander Soup,150,Cream of Veg Soup,155,Veg Clear Soup,150,Toast Butter,80,,
+30/01/2026,10:35,Shri Hari,Dhaval,DFB_01_04,"Parel, Mumbai",9082690284,Rava Masala Dosa,150,Special Soup,270,Toast Butter,80,Jam Toast Butter,105,Veg Sandwich,90,,
+31/01/2026,08:32,Shri Hari,Dhaval,DFB_01_05,"Parel, Mumbai",9082690284,Spring Dosa,150,Talumein Soup,180,Lentil Soup (Diet),180,,,,,,

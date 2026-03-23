@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bills Tool</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --success-hover: #047857;
+      --log-bg: #0f172a;
+      --log-text: #e2e8f0;
+      --log-text-dim: #94a3b8;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08);
+      --shadow-lg: 0 4px 12px rgba(0,0,0,.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-header {
+      margin-bottom: 2rem;
+    }
+    .app-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+    .app-header .lead {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+      margin: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--text);
+    }
+    .card-body {
+      padding: 1.25rem;
+      color: var(--text);
+    }
+
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+    .form-control {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+    .form-control::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.8;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .btn {
+      font-weight: 500;
+      font-size: 0.875rem;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover {
+      background: var(--success-hover);
+      border-color: var(--success-hover);
+      color: #fff;
+    }
+    .btn-outline-primary {
+      border-color: var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    .btn-outline-primary:hover {
+      background: var(--bg);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn:disabled { opacity: 0.6; }
+
+    .text-hint {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+    .status-text {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+    .status-text.success { color: var(--success); }
+    .status-text.error { color: #dc2626; }
+
+    .app-layout {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-layout .main-row {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      min-height: 0;
+      margin-bottom: 0;
+    }
+    .app-layout .main-row .col-left { overflow-y: auto; }
+    .app-layout .main-row .col-log {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    .log-card {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .log-card .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .log-box {
+      background: var(--log-bg);
+      border-radius: 0 0 var(--radius) var(--radius);
+      flex: 1;
+      min-height: 200px;
+      overflow-y: auto;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      padding: 0.75rem 1rem;
+      color: var(--log-text);
+    }
+    .log-line {
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--log-text);
+      margin-bottom: 0.15rem;
+    }
+    .log-line .log-ts {
+      color: var(--log-text-dim);
+      font-size: 0.75rem;
+      margin-right: 0.5rem;
+      user-select: none;
+    }
+    .log-err { color: #f87171; }
+    .log-sys { color: #93c5fd; }
+    .log-box .empty { color: var(--log-text-dim); }
+    .btn-log-clear { font-size: 0.75rem; padding: 0.25rem 0.5rem; }
+
+    .badge {
+      font-weight: 500;
+      font-size: 0.75rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+    }
+    .badge-idle { background: var(--bg); color: var(--text-secondary); }
+    .badge-running { background: #fef3c7; color: #92400e; }
+
+    .list-pdfs {
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 0.875rem;
+      color: var(--text);
+    }
+    .list-pdfs .pdf-item {
+      padding: 0.25rem 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .list-pdfs .pdf-item:last-child { border-bottom: none; }
+    .list-pdfs .empty-msg { color: var(--text-secondary); font-size: 0.8125rem; }
+
+    .actions-row .btn { min-width: 10rem; }
+
+    .menu-selected { background: var(--bg); border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.875rem; margin-bottom: 1rem; }
+    .menu-selected .label { color: var(--text-secondary); }
+    .menu-selected .value { font-weight: 500; color: var(--text); }
+    .menu-selected.warn { border: 1px solid #f59e0b; color: #92400e; }
+
+    .menu-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .menu-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .menu-card-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--border); font-size: 0.9375rem; }
+    .menu-card-header .menu-name { font-weight: 600; color: var(--text); }
+    .menu-card-header .menu-file { font-size: 0.8125rem; color: var(--text-secondary); }
+    .menu-card-header .menu-actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .menu-card-header .menu-update-file { width: 7rem; font-size: 0.75rem; }
+    .menu-card-body { padding: 0.75rem 0.85rem; display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 0.5rem 0.75rem; align-items: end; }
+    @media (max-width: 640px) { .menu-card-body { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .menu-card-body { grid-template-columns: 1fr; } }
+    .menu-card-body .field-name { grid-column: 1 / -1; }
+    .menu-card-body .field-address { grid-column: 1; }
+    .menu-card-body .field-phone { grid-column: 2; min-width: 9rem; }
+    .menu-card-body .field-template { grid-column: 3; min-width: 7rem; }
+    @media (max-width: 640px) { .menu-card-body .field-template { grid-column: 1; } }
+    .menu-card-body .field-save { grid-column: 4; }
+    @media (max-width: 640px) { .menu-card-body .field-save { grid-column: 2; } }
+    @media (max-width: 520px) { .menu-card-body .field-phone { grid-column: 1; } .menu-card-body .field-template { grid-column: 1; } .menu-card-body .field-save { grid-column: 1; } }
+    .menu-card-body .form-label { font-size: 0.75rem; margin-bottom: 0.2rem; color: var(--text-secondary); }
+    .menu-card-body .form-control { font-size: 0.8125rem; }
+    .menu-list-empty { padding: 1rem; text-align: center; font-size: 0.875rem; color: var(--text-secondary); }
+    .menu-add-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }
+    .menu-add-row .form-control { max-width: 12rem; }
+    .modal-body .nav-tabs { border-bottom: 1px solid var(--border); margin: -0.25rem 0 1rem; }
+    .modal-body .nav-tabs .nav-link { color: var(--text-secondary); border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 0.5rem 1rem; font-weight: 500; }
+    .modal-body .nav-tabs .nav-link:hover { color: var(--text); border-color: transparent; }
+    .modal-body .nav-tabs .nav-link.active { color: var(--accent); background: transparent; border-bottom-color: var(--accent); }
+    .modal-body .tab-content { min-height: 120px; }
+    .modal-body .tab-pane { padding-top: 0.25rem; }
+  </style>
+</head>
+<body>
+  <div class="container py-4 app-layout">
+    <header class="app-header">
+      <h1>Bills Tool</h1>
+      <p class="lead">Manage menus first, then select a restaurant and upload bill_input.csv (date, output_filename) to run generation and automation.</p>
+    </header>
+
+    <div class="row g-4 main-row">
+      <div class="col-lg-6 col-left">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>Restaurant Management</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btnOpenRestaurantManagement" data-bs-toggle="modal" data-bs-target="#restaurantManagementModal">Manage restaurants</button>
+          </div>
+          <div class="card-body">
+            <p class="text-hint mb-0">Add menu CSVs and optional address &amp; phone per restaurant. Used when you generate and run automation.</p>
+          </div>
+        </div>
+
+        <!-- Restaurant Management modal -->
+        <div class="modal fade" id="restaurantManagementModal" tabindex="-1" aria-labelledby="restaurantManagementModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="restaurantManagementModalLabel">Restaurant Management</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <ul class="nav nav-tabs" id="restaurantModalTabs" role="tablist">
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-restaurants" data-bs-toggle="tab" data-bs-target="#pane-restaurants" type="button" role="tab" aria-controls="pane-restaurants" aria-selected="true">Restaurants</button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-add" data-bs-toggle="tab" data-bs-target="#pane-add" type="button" role="tab" aria-controls="pane-add" aria-selected="false">Add restaurant</button>
+                  </li>
+                </ul>
+                <div class="tab-content" id="restaurantModalTabContent">
+                  <div class="tab-pane fade show active" id="pane-restaurants" role="tabpanel" aria-labelledby="tab-restaurants">
+                    <p class="text-hint mb-3">Edit menu file, address and phone for each restaurant.</p>
+                    <div class="menu-list" id="menusList">
+                      <div class="menu-list-empty">Loading menus…</div>
+                    </div>
+                  </div>
+                  <div class="tab-pane fade" id="pane-add" role="tabpanel" aria-labelledby="tab-add">
+                    <p class="text-hint mb-3">Add a new restaurant with its menu CSV. Name must match exactly when generating bills.</p>
+                    <div class="menu-add-row">
+                      <div>
+                        <label class="form-label" for="newMenuRestaurant">Restaurant name</label>
+                        <input type="text" class="form-control form-control-sm" id="newMenuRestaurant" placeholder="e.g. Hare Rama Hare Krishna">
+                      </div>
+                      <div>
+                        <label class="form-label" for="newMenuFile">CSV file</label>
+                        <input type="file" class="form-control form-control-sm" id="newMenuFile" accept=".csv">
+                      </div>
+                      <button type="button" class="btn btn-sm btn-primary" id="btnAddMenu">Add menu</button>
+                    </div>
+                    <span class="status-text d-block mt-2" id="menuActionStatus"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header">Upload &amp; automation</div>
+          <div class="card-body">
+            <p class="text-hint mb-3">Select a restaurant (manage in Restaurant Management above), upload bill_input.csv with columns <strong>date</strong> and <strong>output_filename</strong>, then generate and run.</p>
+            <div class="mb-3 d-flex flex-wrap align-items-center gap-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSaveSession" title="Open browser to log in to bill generator; session is saved for automation">Save session</button>
+              <span class="text-secondary small">Log in once so automation can run without re-login.</span>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="restaurantSelect">Restaurant</label>
+              <select class="form-select form-select-sm" id="restaurantSelect" style="max-width: 20rem;">
+                <option value="">— Select restaurant —</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="billInputFile">bill_input.csv (date, output_filename)</label>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <input type="file" class="form-control form-control-sm" id="billInputFile" accept=".csv" style="max-width: 14rem;">
+                <button type="button" class="btn btn-sm btn-outline-primary" id="uploadBillInput">Upload</button>
+                <span class="status-text" id="billInputStatus"></span>
+              </div>
+              <span class="text-secondary small" id="billInputInfo"></span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3 actions-row">
+              <button type="button" class="btn btn-primary" id="btnGenerate">Generate bills.csv</button>
+              <button type="button" class="btn btn-success" id="btnAutomation">Run automation</button>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-5">
+                <label class="form-label" for="startRow">Start row</label>
+                <input type="number" class="form-control form-control-sm" id="startRow" min="0" value="0" placeholder="0">
+              </div>
+              <div class="col-5">
+                <label class="form-label" for="endRow">End row (excl.)</label>
+                <input type="number" class="form-control form-control-sm" id="endRow" min="0" placeholder="all">
+              </div>
+            </div>
+            <p class="text-hint mb-0">Leave end empty for all rows. E.g. start=5, end=7 runs rows 5 and 6.</p>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>Output PDFs</span>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <label class="mb-0 text-nowrap small text-secondary">Session</label>
+              <select class="form-select form-select-sm session-select" id="sessionSelect" style="min-width: 11rem;">
+                <option value="">—</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="btnDownloadBillsCsv">Download bills CSV</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="btnDownloadSessionCsv" title="Download this session's bills.csv">Session CSV</button>
+            </div>
+          </div>
+          <div class="card-body list-pdfs" id="pdfList">
+            <span class="empty-msg">Loading…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 col-log">
+        <div class="card log-card h-100">
+          <div class="card-header">
+            <span>Log</span>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="btnCopyLog" title="Copy log to clipboard">Copy logs</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary btn-log-clear" id="btnClearLog">Clear</button>
+              <span class="badge badge-idle" id="jobBadge">Idle</span>
+            </div>
+          </div>
+          <div class="log-box" id="logBox">
+            <div class="empty">No output yet. Log clears when you close and reopen the app.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const logBox = document.getElementById('logBox');
+    const jobBadge = document.getElementById('jobBadge');
+    const pdfList = document.getElementById('pdfList');
+    let lastSessions = [];
+
+    function scrollLog() {
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function fetchWithTimeout(url, ms) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
+    }
+
+    function poll() {
+      fetch('/api/status')
+        .then(r => r.json())
+        .then(data => {
+          if (data.running) {
+            jobBadge.textContent = 'Running: ' + (data.script || '');
+            jobBadge.className = 'badge badge-running';
+          } else {
+            jobBadge.textContent = 'Idle';
+            jobBadge.className = 'badge badge-idle';
+          }
+          const lines = data.lines || [];
+          const html = lines.length
+            ? lines.map(entry => {
+                const hasTs = entry.length >= 3;
+                const ts = hasTs ? (entry[0] || '') : '';
+                const kind = hasTs ? (entry[1] || 'out') : (entry[0] || 'out');
+                const text = hasTs ? (entry[2] || '') : (entry[1] || '');
+                const cls = kind === 'err' ? 'log-err' : (kind === 'sys' ? 'log-sys' : '');
+                const tsDisplay = ts ? '<span class="log-ts">' + escapeHtml(ts) + '</span>' : '';
+                return '<div class="log-line ' + cls + '">' + tsDisplay + escapeHtml(text) + '</div>';
+              }).join('')
+            : '<div class="log-line empty">No output yet. Log clears when you close and reopen the app.</div>';
+          logBox.innerHTML = html;
+          scrollLog();
+        })
+        .catch(() => {});
+      fetch('/api/files')
+        .then(r => r.json())
+        .then(data => {
+          const sessions = data.sessions || [];
+          lastSessions = sessions;
+          const sessionSelect = document.getElementById('sessionSelect');
+          if (sessionSelect) {
+            const current = sessionSelect.value;
+            sessionSelect.innerHTML = sessions.length ? sessions.map(s => '<option value="' + escapeAttr(s.id) + '">' + escapeHtml(s.id) + '</option>').join('') : '<option value="">—</option>';
+            if (!current && sessions.length) sessionSelect.value = sessions[0].id;
+            else if (current && sessions.some(s => s.id === current)) sessionSelect.value = current;
+            updatePdfListForSession(sessions, sessionSelect.value);
+            const btnSessionCsv = document.getElementById('btnDownloadSessionCsv');
+            if (btnSessionCsv) {
+              if (sessionSelect.value) { btnSessionCsv.classList.remove('d-none'); btnSessionCsv.onclick = () => { const id = sessionSelect.value; if (id) window.open('/api/download/session/' + encodeURIComponent(id) + '/bills.csv', '_blank'); }; }
+              else btnSessionCsv.classList.add('d-none');
+            }
+          } else {
+            updatePdfListForSession(sessions, null);
+          }
+        })
+        .catch(() => {});
+    }
+
+    function updatePdfListForSession(sessions, sessionId) {
+      const pdfs = sessionId && sessions.length ? (sessions.find(s => s.id === sessionId) || {}).pdfs || [] : [];
+      if (pdfs.length) pdfList.innerHTML = pdfs.map(f => '<div class="pdf-item">' + escapeHtml(f) + '</div>').join('');
+      else pdfList.innerHTML = '<span class="empty-msg">' + (sessionId ? 'No PDFs in this session.' : 'No sessions yet. Run automation.') + '</span>';
+    }
+
+    const sessionSelectEl = document.getElementById('sessionSelect');
+    if (sessionSelectEl) {
+      sessionSelectEl.addEventListener('change', function() {
+        updatePdfListForSession(lastSessions, this.value);
+        const btnSessionCsv = document.getElementById('btnDownloadSessionCsv');
+        if (btnSessionCsv) { if (this.value) btnSessionCsv.classList.remove('d-none'); else btnSessionCsv.classList.add('d-none'); }
+      });
+    }
+
+    function loadMenusAndFilesOnce() {
+      const listEl = document.getElementById('menusList');
+      if (listEl) listEl.innerHTML = '<div class="menu-list-empty">Loading…</div>';
+      fetchWithTimeout('/api/menus?t=' + Date.now(), 15000)
+        .then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); })
+        .then(data => { refreshMenusWith(data); })
+        .catch(() => {
+          const listEl = document.getElementById('menusList');
+          if (listEl) listEl.innerHTML = '<div class="menu-list-empty">Could not load menus. <button type="button" class="btn btn-sm btn-link p-0" onclick="loadMenusAndFilesOnce()">Retry</button></div>';
+        });
+      fetchWithTimeout('/api/files', 10000)
+        .then(r => r.json())
+        .then(data => {
+          const sessions = data.sessions || [];
+          lastSessions = sessions;
+          const sessionSelect = document.getElementById('sessionSelect');
+          if (sessionSelect && pdfList) {
+            sessionSelect.innerHTML = sessions.length ? sessions.map(s => '<option value="' + escapeAttr(s.id) + '">' + escapeHtml(s.id) + '</option>').join('') : '<option value="">—</option>';
+            if (sessions.length) sessionSelect.value = sessions[0].id;
+            updatePdfListForSession(sessions, sessionSelect.value);
+          } else if (pdfList) {
+            updatePdfListForSession(sessions, null);
+          }
+        })
+        .catch(() => {
+          if (pdfList) pdfList.innerHTML = '<span class="empty-msg">Could not load. <button type="button" class="btn btn-sm btn-link p-0" onclick="loadMenusAndFilesOnce()">Retry</button></span>';
+        });
+      fetchWithTimeout('/api/bill_input_info', 10000)
+        .then(r => r.json())
+        .then(data => {
+          const el = document.getElementById('billInputInfo');
+          if (!el) return;
+          if (data.ok && data.rows > 0) el.textContent = 'Uploaded: ' + data.rows + ' row(s). Columns: ' + (data.columns || []).join(', ');
+          else el.textContent = data.error ? 'Error: ' + data.error : 'Not uploaded or empty.';
+        })
+        .catch(() => {});
+    }
+
+    function refreshMenusWith(data) {
+      const listEl = document.getElementById('menusList');
+      if (!listEl) return;
+      const menus = Array.isArray(data.menus) ? data.menus : [];
+      const sel = document.getElementById('restaurantSelect');
+      if (sel) {
+        const current = sel.value;
+        sel.innerHTML = '<option value="">— Select restaurant —</option>' + menus.map(m => '<option value="' + escapeAttr(m.restaurant != null ? m.restaurant : '') + '">' + escapeHtml(m.restaurant != null ? m.restaurant : '') + '</option>').join('');
+        if (current && menus.some(m => m.restaurant === current)) sel.value = current;
+      }
+      if (menus.length === 0) {
+        listEl.innerHTML = '<div class="menu-list-empty">No menus yet. Add one below.</div>';
+        return;
+      }
+      listEl.innerHTML = menus.map(m => {
+        const rest = escapeHtml((m.restaurant != null ? m.restaurant : ''));
+        const file = escapeHtml((m.filename != null ? m.filename : ''));
+        const restAttr = escapeAttr(m.restaurant != null ? m.restaurant : '');
+        const fileAttr = escapeAttr(m.filename != null ? m.filename : '');
+        const addrVal = escapeAttr((m.address != null ? m.address : ''));
+        const phoneVal = escapeAttr((m.phone != null ? m.phone : ''));
+        const templateVal = (m.template != null && ['1','2','3','4'].includes(String(m.template))) ? String(m.template) : '4';
+        return '<div class="menu-card">' +
+          '<div class="menu-card-header">' +
+            '<span class="menu-name">' + rest + '</span>' +
+            '<span class="menu-file">' + file + '</span>' +
+            '<div class="menu-actions">' +
+              '<input type="file" class="form-control form-control-sm menu-update-file" accept=".csv" data-restaurant="' + restAttr + '">' +
+              '<button type="button" class="btn btn-sm btn-outline-primary btn-menu-update" data-restaurant="' + restAttr + '">Update menu</button>' +
+              '<button type="button" class="btn btn-sm btn-outline-danger btn-menu-delete" data-filename="' + fileAttr + '">Delete</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="menu-card-body">' +
+            '<div class="field-name"><label class="form-label">Restaurant name</label><input type="text" class="form-control form-control-sm menu-name-input" placeholder="Restaurant name" value="' + restAttr + '"></div>' +
+            '<div class="field-address"><label class="form-label">Address</label><input type="text" class="form-control form-control-sm menu-address-input" placeholder="Restaurant address" value="' + addrVal + '" data-restaurant="' + restAttr + '"></div>' +
+            '<div class="field-phone"><label class="form-label">Phone</label><input type="text" class="form-control form-control-sm menu-phone-input" placeholder="Phone" value="' + phoneVal + '" data-restaurant="' + restAttr + '"></div>' +
+            '<div class="field-template"><label class="form-label">Bill template</label><select class="form-select form-select-sm menu-template-select" data-restaurant="' + restAttr + '">' +
+              '<option value="1"' + (templateVal === '1' ? ' selected' : '') + '>Template 1</option>' +
+              '<option value="2"' + (templateVal === '2' ? ' selected' : '') + '>Template 2</option>' +
+              '<option value="3"' + (templateVal === '3' ? ' selected' : '') + '>Template 3</option>' +
+              '<option value="4"' + (templateVal === '4' ? ' selected' : '') + '>Template 4</option>' +
+            '</select></div>' +
+            '<div class="field-save"><button type="button" class="btn btn-sm btn-outline-secondary btn-menu-save-details" data-restaurant="' + restAttr + '">Save details</button></div>' +
+          '</div>' +
+          '</div>';
+      }).join('');
+      bindMenuRowActions();
+    }
+
+    function refreshMenus() {
+      fetch('/api/menus?t=' + Date.now())
+        .then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); })
+        .then(refreshMenusWith)
+        .catch(() => {
+          const listEl = document.getElementById('menusList');
+          if (listEl) listEl.innerHTML = '<div class="menu-list-empty">Could not load menus. <button type="button" class="btn btn-sm btn-link p-0" onclick="loadMenusAndFilesOnce()">Retry</button></div>';
+        });
+    }
+
+    function escapeAttr(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML.replace(/"/g, '&quot;');
+    }
+
+    function bindMenuRowActions() {
+      document.querySelectorAll('.btn-menu-update').forEach(btn => {
+        btn.onclick = () => {
+          const rest = btn.getAttribute('data-restaurant');
+          const card = btn.closest('.menu-card');
+          const fileInput = card ? card.querySelector('.menu-update-file') : null;
+          if (!fileInput || !fileInput.files.length) { setStatus('menuActionStatus', 'Choose a file first', false); return; }
+          const fd = new FormData();
+          fd.append('file', fileInput.files[0]);
+          fd.append('restaurant', rest);
+          setStatus('menuActionStatus', 'Updating…', false);
+          fetch('/api/upload/menu', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(d => { setStatus('menuActionStatus', d.ok ? 'Updated.' : (d.error || 'Error'), d.ok); fileInput.value = ''; refreshMenus(); })
+            .catch(() => setStatus('menuActionStatus', 'Error', false));
+        };
+      });
+      document.querySelectorAll('.btn-menu-save-details').forEach(btn => {
+        btn.onclick = () => {
+          const rest = btn.getAttribute('data-restaurant');
+          const card = btn.closest('.menu-card');
+          const nameInput = card ? card.querySelector('.menu-name-input') : null;
+          const addrInput = card ? card.querySelector('.menu-address-input') : null;
+          const phoneInput = card ? card.querySelector('.menu-phone-input') : null;
+          const templateSelect = card ? card.querySelector('.menu-template-select') : null;
+          const name = nameInput ? nameInput.value.trim() : rest;
+          const address = addrInput ? addrInput.value.trim() : '';
+          const phone = phoneInput ? phoneInput.value.trim() : '';
+          const template = templateSelect ? (templateSelect.value || '4') : '4';
+          if (!name) { setStatus('menuActionStatus', 'Restaurant name is required', false); return; }
+          setStatus('menuActionStatus', 'Saving…', false);
+          fetch('/api/restaurant_details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ restaurant: rest, name: name, address: address, phone: phone, template: template }) })
+            .then(r => r.json())
+            .then(d => { setStatus('menuActionStatus', d.ok ? 'Saved.' : (d.error || 'Error'), d.ok); if (d.ok) refreshMenus(); })
+            .catch(() => setStatus('menuActionStatus', 'Error', false));
+        };
+      });
+      document.querySelectorAll('.btn-menu-delete').forEach(btn => {
+        btn.onclick = () => {
+          const filename = btn.getAttribute('data-filename');
+          if (!confirm('Delete menu "' + filename + '"?')) return;
+          setStatus('menuActionStatus', 'Deleting…', false);
+          fetch('/api/menus/' + encodeURIComponent(filename), { method: 'DELETE' })
+            .then(r => r.json())
+            .then(d => { setStatus('menuActionStatus', d.ok ? 'Deleted.' : (d.error || 'Error'), d.ok); refreshMenus(); refreshBillInputInfo(); })
+            .catch(() => setStatus('menuActionStatus', 'Error', false));
+        };
+      });
+    }
+
+    function refreshBillInputInfo() {
+      fetch('/api/bill_input_info')
+        .then(r => r.json())
+        .then(data => {
+          const el = document.getElementById('billInputInfo');
+          if (!el) return;
+          if (data.ok && data.rows > 0) {
+            el.textContent = 'Uploaded: ' + data.rows + ' row(s). Columns: ' + (data.columns || []).join(', ');
+          } else {
+            el.textContent = data.error ? 'Error: ' + data.error : 'Not uploaded or empty.';
+          }
+        })
+        .catch(() => {
+          const el = document.getElementById('billInputInfo');
+          if (el) el.textContent = '';
+        });
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    loadMenusAndFilesOnce();
+    setInterval(poll, 500);
+    poll();
+
+    const restaurantModal = document.getElementById('restaurantManagementModal');
+    if (restaurantModal) {
+      restaurantModal.addEventListener('show.bs.modal', function() {
+        refreshMenus();
+      });
+    }
+    var btnCopyLog = document.getElementById('btnCopyLog');
+    if (btnCopyLog) {
+      btnCopyLog.onclick = function() {
+        var text = (logBox && logBox.innerText) ? logBox.innerText : logBox.textContent || '';
+        if (!text.trim()) text = '(Log is empty)';
+        navigator.clipboard.writeText(text).then(function() {
+          var orig = btnCopyLog.textContent;
+          btnCopyLog.textContent = 'Copied!';
+          setTimeout(function() { btnCopyLog.textContent = orig; }, 1500);
+        }).catch(function() {
+          btnCopyLog.textContent = 'Copy failed';
+          setTimeout(function() { btnCopyLog.textContent = 'Copy logs'; }, 1500);
+        });
+      };
+    }
+    var btnClearLog = document.getElementById('btnClearLog');
+    if (btnClearLog) {
+      btnClearLog.onclick = function() {
+        logBox.innerHTML = '<div class="log-line empty">Clearing…</div>';
+        fetch('/api/log/clear', { method: 'POST' })
+          .then(function(r) {
+            if (!r.ok) throw new Error(r.statusText);
+            return poll();
+          })
+          .catch(function() {
+            logBox.innerHTML = '<div class="log-line log-err">Clear failed. Try again.</div>';
+          });
+      };
+    }
+
+    function setStatus(id, msg, isSuccess) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = 'status-text' + (isSuccess ? ' success' : msg.toLowerCase().indexOf('error') >= 0 ? ' error' : '');
+    }
+
+    document.getElementById('uploadBillInput').onclick = () => {
+      const input = document.getElementById('billInputFile');
+      if (!input.files.length) { setStatus('billInputStatus', 'Choose a file first', false); return; }
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      setStatus('billInputStatus', 'Uploading…', false);
+      fetch('/api/upload/bill_input', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(d => { setStatus('billInputStatus', d.ok ? 'Uploaded' : (d.error || 'Error'), d.ok); refreshBillInputInfo(); })
+        .catch(() => setStatus('billInputStatus', 'Error', false));
+    };
+
+    document.getElementById('btnAddMenu').onclick = () => {
+      const rest = document.getElementById('newMenuRestaurant').value.trim();
+      const input = document.getElementById('newMenuFile');
+      if (!rest) { setStatus('menuActionStatus', 'Enter restaurant name', false); return; }
+      if (!input.files.length) { setStatus('menuActionStatus', 'Choose a CSV file', false); return; }
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      fd.append('restaurant', rest);
+      setStatus('menuActionStatus', 'Uploading…', false);
+      fetch('/api/upload/menu', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(d => {
+          setStatus('menuActionStatus', d.ok ? 'Added.' : (d.error || 'Error'), d.ok);
+          if (d.ok) {
+            document.getElementById('newMenuRestaurant').value = '';
+            document.getElementById('newMenuFile').value = '';
+            refreshMenus();
+            refreshBillInputInfo();
+            var tabRestaurants = document.getElementById('tab-restaurants');
+            if (tabRestaurants && window.bootstrap && bootstrap.Tab) {
+              var t = bootstrap.Tab.getOrCreateInstance(tabRestaurants);
+              if (t) t.show();
+            }
+          }
+        })
+        .catch(() => setStatus('menuActionStatus', 'Error', false));
+    };
+
+    document.getElementById('btnGenerate').onclick = () => {
+      const restaurant = document.getElementById('restaurantSelect').value.trim();
+      if (!restaurant) { alert('Select a restaurant first.'); return; }
+      fetch('/api/generate_bills', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ restaurant: restaurant }) })
+        .then(r => r.json())
+        .then(d => {
+          if (d.ok) alert('Started. Watch the log.');
+          else alert(d.error || 'Failed');
+        })
+        .catch(() => alert('Request failed'));
+    };
+
+    document.getElementById('btnAutomation').onclick = () => {
+      const start = document.getElementById('startRow').value.trim();
+      const end = document.getElementById('endRow').value.trim();
+      const body = {};
+      if (start !== '') body.start = parseInt(start, 10);
+      if (end !== '') body.end = parseInt(end, 10);
+      fetch('/api/run_automation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(r => r.json())
+        .then(d => {
+          if (d.ok) alert('Automation started. Session: ' + (d.session || '') + '. Browser will open; you can keep using this tab.');
+          else alert(d.error || 'Failed');
+        })
+        .catch(() => alert('Request failed'));
+    };
+
+    document.getElementById('btnSaveSession').onclick = () => {
+      fetch('/api/save_session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .then(r => r.json())
+        .then(d => {
+          if (d.ok) alert('A browser window will open. Log in there; the session will save automatically when you reach the app.');
+          else alert(d.error || 'Failed');
+        })
+        .catch(() => alert('Request failed'));
+    };
+
+    document.getElementById('btnDownloadBillsCsv').onclick = () => {
+      fetch('/api/download/bills.csv')
+        .then(r => {
+          if (!r.ok) return r.json().then(d => { throw new Error(d.error || 'Download failed'); });
+          return r.blob();
+        })
+        .then(blob => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'bills.csv';
+          a.click();
+          URL.revokeObjectURL(a.href);
+        })
+        .catch(err => alert(err.message || 'Could not download. Generate bills first.'));
+    };
+  </script>
+</body>
+</html>
